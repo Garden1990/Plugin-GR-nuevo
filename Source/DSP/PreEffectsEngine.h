@@ -1,6 +1,5 @@
 #pragma once
 #include <juce_dsp/juce_dsp.h>
-#include <atomic>
 #include <cmath>
 
 class PreEffectsEngine
@@ -46,15 +45,12 @@ public:
         reset();
     }
 
-    float getCompGainReductionDb() const noexcept { return compGainReductionDb.load(std::memory_order_relaxed); }
-
     void reset()
     {
         gateEnv = 0.0f;
         gateGain = 1.0f;
         gateHoldCounter = 0;
         compEnv = 0.0f;
-        compGainReductionDb.store(0.0f, std::memory_order_relaxed);
 
         for (int ch = 0; ch < 2; ++ch)
         {
@@ -179,8 +175,6 @@ public:
                     gainRedDb = -(1.0f - 1.0f / ratio) * (x * x) / (2.0f * kneeWidth);
                 }
 
-                const float grDbClamped = juce::jlimit(-24.0f, 0.0f, gainRedDb);
-                compGainReductionDb.store(std::abs(grDbClamped), std::memory_order_relaxed);
                 const float g = juce::Decibels::decibelsToGain(gainRedDb) * makeup;
                 for (int ch = 0; ch < chCount; ++ch)
                 {
@@ -320,7 +314,6 @@ private:
     float gateGain = 1.0f;
     int gateHoldCounter = 0;
     float compEnv = 0.0f;
-    std::atomic<float> compGainReductionDb { 0.0f };
 
     juce::dsp::IIR::Filter<float> gateSidechainHpf[2];
     juce::dsp::IIR::Filter<float> tsPreHpf[2], tsMidHump[2], tsToneLpf[2], tsDcBlock[2];

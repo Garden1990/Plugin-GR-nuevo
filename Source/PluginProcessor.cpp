@@ -411,27 +411,17 @@ void RioaudioProcessor::rescanIRFolder()
 {
     availableIRFiles.clear();
 
+    // 1. IRs de serie (Resources/FactoryIRs)
     factoryIrFolder = findBundledFactoryIRsFolder();
     if (factoryIrFolder.isDirectory())
     {
         auto factoryFiles = factoryIrFolder.findChildFiles(juce::File::findFiles, true, "*.wav");
         factoryFiles.sort();
-
-        // Si el usuario no ha elegido una carpeta externa distinta y su carpeta Rioaudio_IRs esta vacia, copiar IRs de serie ahi para Standalone
-        if (irFolder.isDirectory() && irFolder.findChildFiles(juce::File::findFiles, true, "*.wav").isEmpty())
-        {
-            for (const auto& src : factoryFiles)
-            {
-                auto dst = irFolder.getChildFile(src.getFileName());
-                if (!dst.existsAsFile())
-                    src.copyFileTo(dst);
-            }
-        }
-
         for (const auto& f : factoryFiles)
             availableIRFiles.addIfNotAlreadyThere(f);
     }
 
+    // 2. IRs de usuario (Documents/Rioaudio_IRs o carpeta elegida)
     if (irFolder.isDirectory())
     {
         auto userFiles = irFolder.findChildFiles(juce::File::findFiles, true, "*.wav");

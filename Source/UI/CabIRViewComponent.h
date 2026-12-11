@@ -37,7 +37,7 @@ public:
         matchLevelBtn.setColour(juce::TextButton::textColourOffId, juce::Colours::white);
         matchLevelBtn.onClick = [this] { compensateABLevels(); };
 
-        searchBox.setTextToShowWhenEmpty("Filtrar IR (4x12, 2x12, 1x12, Bass, SM57, R121)...", juce::Colour(0xff94a3b8));
+        searchBox.setTextToShowWhenEmpty("Buscar IR por nombre, micro o pantalla...", juce::Colour(0xff94a3b8));
         searchBox.setColour(juce::TextEditor::backgroundColourId, juce::Colour(0xff0d121d));
         searchBox.setColour(juce::TextEditor::outlineColourId, juce::Colour(0xff38bdf8).withAlpha(0.45f));
         searchBox.setColour(juce::TextEditor::focusedOutlineColourId, juce::Colour(0xff38bdf8));
@@ -75,7 +75,7 @@ public:
                              const DualIRLoader::IRSlotInfo& infoA,
                              const DualIRLoader::IRSlotInfo& infoB)
     {
-        folderPathLabel.setText("IRs: " + juce::String(files.size()) + " archivos · " + folder.getFileName(), juce::dontSendNotification);
+        folderPathLabel.setText("Carpeta: " + folder.getFullPathName(), juce::dontSendNotification);
         allFiles = files;
 
         slots[0].fallbackName = currentNameA;
@@ -118,7 +118,7 @@ public:
         const float s = (float)getWidth() / 1060.0f;
         auto S = [s](float v) { return juce::roundToInt(v * s); };
 
-        auto area = getLocalBounds().reduced(S(32.0f), S(16.0f));
+        auto area = getLocalBounds().reduced(S(32.0f), S(18.0f));
 
         auto topBar = area.removeFromTop(S(32.0f));
         chooseFolderBtn.setBounds(topBar.removeFromLeft(S(112.0f)));
@@ -131,13 +131,13 @@ public:
         topBar.removeFromLeft(S(10.0f));
 
         searchBox.setFont(juce::FontOptions(juce::jlimit(10.0f, 16.0f, 12.0f * s)));
-        searchBox.setBounds(topBar.removeFromRight(S(240.0f)));
+        searchBox.setBounds(topBar.removeFromRight(S(215.0f)));
         topBar.removeFromRight(S(10.0f));
 
         folderPathLabel.setFont(juce::FontOptions(juce::jlimit(9.5f, 15.0f, 11.2f * s)));
         folderPathLabel.setBounds(topBar);
 
-        area.removeFromTop(S(12.0f));
+        area.removeFromTop(S(14.0f));
 
         const int gap = S(20.0f);
         const int cardW = (area.getWidth() - gap) / 2;
@@ -146,12 +146,12 @@ public:
         area.removeFromLeft(gap);
         slots[1].cardBounds = area.removeFromLeft(cardW);
 
-        const float lblFont = juce::jlimit(8.5f, 14.5f, 10.2f * s);
+        const float lblFont = juce::jlimit(8.5f, 15.0f, 10.5f * s);
 
         for (int i = 0; i < 2; ++i)
         {
             auto& sl = slots[i];
-            auto inner = sl.cardBounds.reduced(S(16.0f), S(12.0f));
+            auto inner = sl.cardBounds.reduced(S(16.0f), S(14.0f));
 
             auto hdr = inner.removeFromTop(S(28.0f));
             sl.activeBtn.setBounds(hdr.removeFromLeft(S(82.0f)));
@@ -167,15 +167,15 @@ public:
             inner.removeFromTop(S(10.0f));
 
             sl.visualizerBounds = inner.removeFromTop(S(112.0f));
-            inner.removeFromTop(S(10.0f));
+            inner.removeFromTop(S(12.0f));
 
-            auto knobRow = inner.removeFromTop(S(96.0f));
+            auto knobRow = inner.removeFromTop(S(102.0f));
             const int colW = knobRow.getWidth() / 5;
 
             auto placeKnob = [&](juce::Slider& slider, juce::Label& label)
             {
                 auto col = knobRow.removeFromLeft(colW).reduced(S(2.0f), 0);
-                slider.setBounds(col.removeFromTop(S(74.0f)));
+                slider.setBounds(col.removeFromTop(S(82.0f)));
                 label.setFont(juce::FontOptions(lblFont, juce::Font::bold));
                 label.setBounds(col.removeFromTop(S(18.0f)));
             };

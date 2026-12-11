@@ -30,6 +30,7 @@ public:
 
     static juce::Colour getContrastingTextColour(juce::Colour bg)
     {
+        // Luminancia perceptual relativa
         const float lum = 0.299f * bg.getFloatRed()
                         + 0.587f * bg.getFloatGreen()
                         + 0.114f * bg.getFloatBlue();
@@ -119,52 +120,50 @@ public:
                           float sliderPos, float rotaryStartAngle, float rotaryEndAngle,
                           juce::Slider& slider) override
     {
-        auto bounds = juce::Rectangle<int>(x, y, width, height).toFloat().reduced(4.0f);
-        auto radius = juce::jmin(bounds.getWidth(), bounds.getHeight()) * 0.44f;
+        auto bounds = juce::Rectangle<int>(x, y, width, height).toFloat().reduced(3.0f);
+        auto radius = juce::jmin(bounds.getWidth(), bounds.getHeight()) / 2.0f;
         if (radius < 6.0f)
             return;
 
-        const float clampedPos = juce::jlimit(0.0f, 1.0f, sliderPos);
-        auto toAngle = rotaryStartAngle + clampedPos * (rotaryEndAngle - rotaryStartAngle);
+        auto toAngle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
         auto cx = bounds.getCentreX();
         auto cy = bounds.getCentreY();
 
-        const float strokeW = juce::jmax(1.8f, radius * 0.085f);
-        const float arcR = radius + strokeW * 1.15f;
+        const float strokeW = juce::jmax(2.0f, radius * 0.092f);
 
-        g.setColour(juce::Colours::black.withAlpha(0.58f));
-        g.fillEllipse(cx - radius + radius * 0.06f, cy - radius + radius * 0.14f, radius * 2.0f, radius * 2.0f);
+        g.setColour(juce::Colours::black.withAlpha(0.62f));
+        g.fillEllipse(cx - radius + radius * 0.08f, cy - radius + radius * 0.16f, radius * 2.0f, radius * 2.0f);
 
-        // Arco base continuo y simetrico
         juce::Path trackArc;
-        trackArc.addCentredArc(cx, cy, arcR, arcR, 0.0f, rotaryStartAngle, rotaryEndAngle, true);
-        g.setColour(juce::Colours::black.withAlpha(0.45f));
+        trackArc.addCentredArc(cx, cy, radius + strokeW * 0.9f, radius + strokeW * 0.9f, 0.0f,
+                             rotaryStartAngle, rotaryEndAngle, true);
+        g.setColour(juce::Colours::black.withAlpha(0.42f));
         g.strokePath(trackArc, juce::PathStrokeType(strokeW, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
         auto accent = slider.findColour(juce::Slider::rotarySliderFillColourId);
-        if (clampedPos > 0.003f)
-        {
-            juce::Path valueArc;
-            valueArc.addCentredArc(cx, cy, arcR, arcR, 0.0f, rotaryStartAngle, toAngle, true);
-            g.setColour(accent);
-            g.strokePath(valueArc, juce::PathStrokeType(strokeW * 1.12f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-        }
+        juce::Path valueArc;
+        valueArc.addCentredArc(cx, cy, radius + strokeW * 0.9f, radius + strokeW * 0.9f, 0.0f,
+                               rotaryStartAngle, toAngle, true);
+        g.setColour(accent);
+        g.strokePath(valueArc, juce::PathStrokeType(strokeW * 1.18f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-        // Marcas discretas limpias si tiene discreteSteps
+        // Si el slider tiene propiedad "discreteSteps" (ej. selector de 6 posiciones), dibuja marcas de paso alrededor
         const int steps = (int)slider.getProperties().getWithDefault("discreteSteps", 0);
         if (steps >= 2)
         {
-            const int curStep = juce::roundToInt(clampedPos * (float)(steps - 1));
+            const int curStep = juce::roundToInt(sliderPos * (float)(steps - 1));
             for (int st = 0; st < steps; ++st)
             {
                 const float norm = (float)st / (float)(steps - 1);
                 const float ang = rotaryStartAngle + norm * (rotaryEndAngle - rotaryStartAngle) - juce::MathConstants<float>::halfPi;
-                const float px = cx + std::cos(ang) * (arcR + strokeW * 1.35f);
-                const float py = cy + std::sin(ang) * (arcR + strokeW * 1.35f);
-                const bool activeStep = (st == curStep);
-                g.setColour(activeStep ? accent.brighter(0.35f) : juce::Colours::white.withAlpha(0.42f));
-                g.fillEllipse(px - (activeStep ? 2.6f : 1.7f), py - (activeStep ? 2.6f : 1.7f),
-                              activeStep ? 5.2f : 3.4f, activeStep ? 5.2f : 3.4f);
+                const float rInner = radius + strokeW * 1.65f;
+                const float rOuter = radius + strokeW * 2.65f;
+                const float px = cx + std::cos(ang) * rOuter;
+                const float py = cy + std::sin(ang) * rOuter;
+                g.setColour(st == curStep ? accent.brighter(0.3f) : juce::Colours::white.withAlpha(0.45f));
+                g.fillEllipse(px - (st == curStep ? 2.4f : 1.6f), py - (st == curStep ? 2.4f : 1.6f),
+                              st == curStep ? 4.8f : 3.2f, st == curStep ? 4.8f : 3.2f);
+                juce::ignoreUnused(rInner);
             }
         }
 
@@ -335,21 +334,11 @@ private:
     juce::Colour accent;
 };
 
-// Pestana estilo barra superior Neural con simbolos limpios + doble clic para bypass de bloque
 class ModuleTabButton : public juce::Button
 {
 public:
-    enum IconKind
-    {
-        IconPreFx = 0,
-        IconAmps,
-        IconCabIr,
-        IconEq,
-        IconPostFx
-    };
-
-    explicit ModuleTabButton(IconKind kind = IconPreFx, const juce::String& name = {})
-        : juce::Button(name), iconKind(kind) {}
+    explicit ModuleTabButton(const juce::String& name = {})
+        : juce::Button(name) {}
 
     std::function<void()> onSingleClick;
     std::function<void()> onDoubleClickAction;
@@ -400,75 +389,30 @@ public:
 
         g.setColour(isActive
             ? (moduleBypassed ? juce::Colour(0xff94a3b8) : juce::Colour(0xff7dd3fc))
-            : juce::Colours::white.withAlpha(moduleBypassed ? 0.14f : 0.24f));
+            : juce::Colours::white.withAlpha(moduleBypassed ? 0.14f : 0.25f));
         g.drawRoundedRectangle(b, 6.0f, 1.1f);
 
-        const juce::Colour fg = moduleBypassed ? juce::Colour(0xff94a3b8) : juce::Colours::white;
-        g.setColour(fg);
+        // Indicador LED de estado activo/bypassed del modulo
+        const float ledR = 3.2f;
+        const float ledX = b.getX() + 10.0f;
+        const float ledY = b.getCentreY();
+        g.setColour(moduleBypassed ? juce::Colour(0xff64748b) : juce::Colour(0xff22c55e));
+        g.fillEllipse(ledX - ledR, ledY - ledR, ledR * 2.0f, ledR * 2.0f);
 
-        const float cx = b.getCentreX();
-        const float cy = b.getCentreY();
-        const float icS = juce::jmin(b.getHeight() * 0.44f, 13.0f);
+        auto textArea = b.withTrimmedLeft(16.0f).withTrimmedRight(6.0f);
+        g.setColour(moduleBypassed ? juce::Colour(0xff94a3b8) : juce::Colours::white);
+        g.setFont(juce::FontOptions(juce::jlimit(10.0f, 14.5f, b.getHeight() * 0.46f), juce::Font::bold));
+        g.drawText(getButtonText(), textArea.toNearestInt(), juce::Justification::centred);
 
-        switch (iconKind)
+        if (moduleBypassed)
         {
-            case IconPreFx:
-            {
-                // Simbolo de pedal / onda previa
-                auto r = juce::Rectangle<float>(cx - icS * 0.7f, cy - icS * 0.85f, icS * 1.4f, icS * 1.7f);
-                g.drawRoundedRectangle(r, 2.5f, 1.5f);
-                g.fillEllipse(cx - 1.8f, cy - icS * 0.35f, 3.6f, 3.6f);
-                g.drawEllipse(cx - 2.6f, cy + icS * 0.15f, 5.2f, 5.2f, 1.3f);
-                break;
-            }
-            case IconAmps:
-            {
-                // Simbolo de cabezal de amplificador
-                auto r = juce::Rectangle<float>(cx - icS * 0.95f, cy - icS * 0.55f, icS * 1.9f, icS * 1.1f);
-                g.drawRoundedRectangle(r, 2.5f, 1.5f);
-                g.drawLine(cx - icS * 0.5f, cy, cx + icS * 0.5f, cy, 1.3f);
-                break;
-            }
-            case IconCabIr:
-            {
-                // Simbolo de pantalla / cono de altavoz
-                auto r = juce::Rectangle<float>(cx - icS * 0.78f, cy - icS * 0.78f, icS * 1.56f, icS * 1.56f);
-                g.drawRoundedRectangle(r, 2.5f, 1.5f);
-                g.drawEllipse(cx - icS * 0.45f, cy - icS * 0.45f, icS * 0.9f, icS * 0.9f, 1.4f);
-                g.fillEllipse(cx - icS * 0.14f, cy - icS * 0.14f, icS * 0.28f, icS * 0.28f);
-                break;
-            }
-            case IconEq:
-            {
-                // Simbolo de ecualizador de bandas
-                const float offsets[3] = { -icS * 0.55f, 0.0f, icS * 0.55f };
-                const float caps[3]    = { -icS * 0.2f, icS * 0.25f, -icS * 0.35f };
-                for (int k = 0; k < 3; ++k)
-                {
-                    const float xk = cx + offsets[k];
-                    g.drawLine(xk, cy - icS * 0.75f, xk, cy + icS * 0.75f, 1.4f);
-                    g.fillRoundedRectangle(xk - 3.0f, cy + caps[k] - 1.8f, 6.0f, 3.6f, 1.5f);
-                }
-                break;
-            }
-            case IconPostFx:
-            default:
-            {
-                // Simbolo de reverb/delay espacial (anillos concentricos)
-                g.drawEllipse(cx - icS * 0.75f, cy - icS * 0.75f, icS * 1.5f, icS * 1.5f, 1.4f);
-                g.drawEllipse(cx - icS * 0.42f, cy - icS * 0.42f, icS * 0.84f, icS * 0.84f, 1.3f);
-                g.fillEllipse(cx - 2.0f, cy - 2.0f, 4.0f, 4.0f);
-                break;
-            }
+            // Sutil linea diagonal/tachado visual en borde inferior
+            g.setColour(juce::Colour(0xfff59e0b).withAlpha(0.75f));
+            g.fillRoundedRectangle(b.getX() + 14.0f, b.getBottom() - 2.5f, b.getWidth() - 28.0f, 2.0f, 1.0f);
         }
-
-        // LED discreto de estado (verde = activo, gris/ambar = bypassed)
-        g.setColour(moduleBypassed ? juce::Colour(0xfff59e0b) : juce::Colour(0xff22c55e));
-        g.fillEllipse(b.getRight() - 8.5f, b.getCentreY() - 2.5f, 5.0f, 5.0f);
     }
 
 private:
-    IconKind iconKind;
     bool moduleBypassed = false;
 };
 
