@@ -443,7 +443,7 @@ void RioaudioEditor::installGlobalHoverHelp()
     addHelp(redoBtn,         "REHACER (Redo): Restaura un ajuste deshecho.");
     addHelp(slotABtn,        "Comparador A: Carga o edita el banco de sonido A.");
     addHelp(slotBBtn,        "Comparador B: Alterna al banco B para comparar dos ajustes al instante.");
-    addHelp(copyABBtn,       "A>B: Copia la configuracion actual al banco B para comparar al vuelo.");        "Comparador B: Alterna al banco B para comparar dos ajustes al instante.");
+    addHelp(copyABBtn,       "A>B: Copia la configuracion actual al banco B para comparar al vuelo.");
     addHelp(globalBypassBtn, "BYPASS GLOBAL: Desactiva todo el procesamiento del plugin para comparar con la guitarra limpia.");
 
     addHelp(inputSlider,         "INPUT: Ganancia de entrada antes de entrar al procesamiento.", &inputSlider);
