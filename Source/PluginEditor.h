@@ -26,7 +26,11 @@ private:
     void setActiveTab(int index);
     void toggleModuleBypassByTab(int index);
     void syncTabBypassVisuals();
+    void recordUndoSnapshot();
+    void performUndo();
+    void performRedo();
     void switchABSlot(int targetSlot);
+    void copyAToB();
     void refreshCabIRView();
     void refreshPresetsCombo();
     void savePresetDialog();
@@ -53,9 +57,16 @@ private:
     };
     juce::TextButton slotABtn { "A" };
     juce::TextButton slotBBtn { "B" };
+    juce::TextButton copyABBtn { "A>B" };
+    juce::TextButton undoBtn { juce::String::fromUTF8("\xe2\x86\xb6") };
+    juce::TextButton redoBtn { juce::String::fromUTF8("\xe2\x86\xb7") };
     juce::TextButton globalBypassBtn { "BYPASS" };
     juce::ValueTree stateSlotA, stateSlotB;
     int activeABSlot = 0;
+
+    std::vector<juce::ValueTree> undoStack;
+    std::vector<juce::ValueTree> redoStack;
+    bool applyingHistory = false;
 
     juce::Label osLabel;
     juce::ComboBox osCombo;
