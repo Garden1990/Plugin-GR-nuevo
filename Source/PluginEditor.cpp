@@ -363,6 +363,59 @@ void RioaudioEditor::toggleModuleBypassByTab(int index)
     setHoverDescription(juce::String(names[index]) + (nowBypassed ? " [BYPASSED]" : " [ACTIVO]"));
 }
 
+void RioaudioEditor::recordUndoSnapshot()
+{
+    if (applyingHistory)
+        return;
+
+    auto snap = processor.apvts.copyState();
+    if (undoStack.empty() || !undoStack.back().isEquivalentTo(snap))
+    {
+        undoStack.push_back(snap);
+        if (undoStack.size() > 40)
+            undoStack.erase(undoStack.begin());
+        redoStack.clear();
+    }
+}
+
+void RioaudioEditor::performUndo()
+{
+    if (undoStack.size() <= 1)
+        return;
+
+    applyingHistory = true;
+    redoStack.push_back(undoStack.back());
+    undoStack.pop_back();
+    processor.apvts.replaceState(undoStack.back().createCopy());
+    syncTabBypassVisuals();
+    refreshCabIRView();
+    setHoverDescription("DESHACER (Undo) aplicado.");
+    applyingHistory = false;
+}
+
+void RioaudioEditor::performRedo()
+{
+    if (redoStack.empty())
+        return;
+
+    applyingHistory = true;
+    auto nextState = redoStack.back();
+    redoStack.pop_back();
+    undoStack.push_back(nextState);
+    processor.apvts.replaceState(nextState.createCopy());
+    syncTabBypassVisuals();
+    refreshCabIRView();
+    setHoverDescription("REHACER (Redo) aplicado.");
+    applyingHistory = false;
+}
+
+void RioaudioEditor::copyAToB()
+{
+    recordUndoSnapshot();
+    stateSlotB = processor.apvts.copyState();
+    setHoverDescription("Copiado ajuste actual al Banco B para comparar variaciones.");
+}
+
 void RioaudioEditor::switchABSlot(int targetSlot)
 {
     if (targetSlot == activeABSlot)
