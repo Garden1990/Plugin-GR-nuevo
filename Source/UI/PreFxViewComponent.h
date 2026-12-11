@@ -302,9 +302,9 @@ public:
         {
             lb.setFont(juce::FontOptions(fontSz > 0.0f ? fontSz : labelFont, juce::Font::bold));
             lb.setBounds(slot.removeFromTop(juce::roundToInt((fontSz > 0.0f ? 18.0f : 14.0f) * s)));
-            const int side = juce::jlimit(juce::roundToInt(32.0f * s), juce::roundToInt(54.0f * s),
-                                          juce::jmin(slot.getWidth() - juce::roundToInt(10.0f * s),
-                                                     slot.getHeight() - juce::roundToInt(4.0f * s)));
+            const int side = juce::jlimit(juce::roundToInt(34.0f * s), juce::roundToInt(58.0f * s),
+                                          juce::jmin(slot.getWidth() - juce::roundToInt(8.0f * s),
+                                                     slot.getHeight() - juce::roundToInt(3.0f * s)));
             sl.setBounds(slot.withSizeKeepingCentre(side, side));
         };
 

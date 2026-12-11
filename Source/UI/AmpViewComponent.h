@@ -305,7 +305,7 @@ public:
 
         const float labelFont = juce::jlimit(9.5f, 16.5f, 11.2f * s);
         const int labelH = S(18.0f);
-        const int knobSide = juce::jmin(S(82.0f), totalCtrlH - labelH - S(2.0f));
+        const int knobSide = juce::jmin(S(64.0f), totalCtrlH - labelH - S(4.0f));
 
         int slotW = centeredRow.getWidth() / 9;
         for (int i = 0; i < 9; ++i)

@@ -469,7 +469,7 @@ void RioaudioEditor::setHoverDescription(const juce::String& text)
         if (isBypassed)
             helpDescriptionLabel.setText("RIOAUDIO  |  [GLOBAL BYPASS ACTIVO] Senal limpia directa.", juce::dontSendNotification);
         else
-            helpDescriptionLabel.setText("RIOAUDIO  |  Clic en pestana para ver modulo · Doble clic para activar/desactivar.", juce::dontSendNotification);
+            helpDescriptionLabel.setText("RIOAUDIO  |  Clic en pestana para ver modulo - Doble clic para activar/desactivar.", juce::dontSendNotification);
     }
     else
     {
@@ -630,8 +630,8 @@ void RioaudioEditor::paint(juce::Graphics& g)
     const float scale = (float)getWidth() / (float)baseWidth;
     SuiteLookAndFeel::drawPluginBackground(g, getLocalBounds());
 
-    const int row1H = juce::roundToInt(40.0f * scale);
-    const int topH  = juce::roundToInt(126.0f * scale);
+    const int row1H = juce::roundToInt(44.0f * scale);
+    const int topH  = juce::roundToInt(136.0f * scale);
 
     g.setColour(juce::Colour(0xff090c14).withAlpha(0.88f));
     g.fillRect(0, 0, getWidth(), row1H);
@@ -709,34 +709,34 @@ void RioaudioEditor::resized()
     const float s = (float)getWidth() / (float)baseWidth;
     auto S = [s](float v) { return juce::roundToInt(v * s); };
 
-    const int row1H = S(40.0f);
-    const int topH  = S(126.0f);
+    const int row1H = S(44.0f);
+    const int topH  = S(136.0f);
     const int bottomH = S(42.0f);
 
     // FILA 1: Logo | Undo/Redo + A/B/A>B | 5 Icon Tabs centrados | BYPASS + OS derecha
-    undoBtn.setBounds(S(114.0f), S(7.0f), S(24.0f), S(26.0f));
-    redoBtn.setBounds(S(141.0f), S(7.0f), S(24.0f), S(26.0f));
-    slotABtn.setBounds(S(172.0f), S(7.0f), S(24.0f), S(26.0f));
-    slotBBtn.setBounds(S(199.0f), S(7.0f), S(24.0f), S(26.0f));
-    copyABBtn.setBounds(S(226.0f), S(7.0f), S(34.0f), S(26.0f));
+    undoBtn.setBounds(S(114.0f), S(8.0f), S(24.0f), S(28.0f));
+    redoBtn.setBounds(S(141.0f), S(8.0f), S(24.0f), S(28.0f));
+    slotABtn.setBounds(S(172.0f), S(8.0f), S(24.0f), S(28.0f));
+    slotBBtn.setBounds(S(199.0f), S(8.0f), S(24.0f), S(28.0f));
+    copyABBtn.setBounds(S(226.0f), S(8.0f), S(34.0f), S(28.0f));
 
     int tabW = S(84.0f);
     int startX = (getWidth() - tabW * 5) / 2 + S(12.0f);
     for (int i = 0; i < 5; ++i)
-        tabButtons[i].setBounds(startX + i * tabW + S(3.0f), S(6.0f), tabW - S(6.0f), S(28.0f));
+        tabButtons[i].setBounds(startX + i * tabW + S(3.0f), S(7.0f), tabW - S(6.0f), S(30.0f));
 
-    globalBypassBtn.setBounds(getWidth() - S(236.0f), S(7.0f), S(72.0f), S(26.0f));
+    globalBypassBtn.setBounds(getWidth() - S(236.0f), S(8.0f), S(72.0f), S(28.0f));
     osLabel.setFont(juce::FontOptions(juce::jlimit(9.0f, 14.0f, 10.5f * s), juce::Font::bold));
-    osLabel.setBounds(getWidth() - S(156.0f), S(7.0f), S(28.0f), S(26.0f));
-    osCombo.setBounds(getWidth() - S(124.0f), S(7.0f), S(100.0f), S(26.0f));
+    osLabel.setBounds(getWidth() - S(156.0f), S(8.0f), S(28.0f), S(28.0f));
+    osCombo.setBounds(getWidth() - S(124.0f), S(8.0f), S(100.0f), S(28.0f));
 
     // FILA 2: Barra global limpia
     const float hdrFont = juce::jlimit(8.5f, 14.0f, 10.2f * s);
     const int tbW = S(56.0f);
     const int tbH = S(14.0f);
-    const int yHdr = row1H + S(6.0f);
-    const int yKnob = row1H + S(22.0f);
-    const int knobH = S(56.0f);
+    const int yHdr = row1H + S(7.0f);
+    const int yKnob = row1H + S(24.0f);
+    const int knobH = S(62.0f);
 
     // 1. INPUT (con lectura fija limpia)
     inputHeaderLabel.setFont(juce::FontOptions(hdrFont, juce::Font::bold));
@@ -753,13 +753,13 @@ void RioaudioEditor::resized()
     // 3. INPUT MODE
     inputModeHeaderLabel.setFont(juce::FontOptions(hdrFont, juce::Font::bold));
     inputModeHeaderLabel.setBounds(S(242.0f), yHdr, S(100.0f), S(15.0f));
-    inputModeBtn.setBounds(S(250.0f), row1H + S(33.0f), S(84.0f), S(28.0f));
+    inputModeBtn.setBounds(S(250.0f), row1H + S(35.0f), S(84.0f), S(30.0f));
 
     // 4. PRESET BAR CENTRAL
     const int presetLeft = S(362.0f);
     const int presetRight = getWidth() - S(250.0f);
-    const int barY = row1H + S(31.0f);
-    const int barH = S(32.0f);
+    const int barY = row1H + S(33.0f);
+    const int barH = S(34.0f);
     const int navW = S(30.0f);
     const int saveW = S(58.0f);
     const int menuW = S(30.0f);

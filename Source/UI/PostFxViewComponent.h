@@ -258,9 +258,10 @@ public:
         auto cfgKnobLayout = [&](juce::Slider& sl, juce::Label& lb, juce::Rectangle<int> slot)
         {
             lb.setFont(juce::FontOptions(labelFont, juce::Font::bold));
-            lb.setBounds(slot.removeFromTop(juce::roundToInt(15.0f * s)));
-            const int side = juce::jmin(slot.getWidth() - juce::roundToInt(4.0f * s),
-                                        slot.getHeight() - juce::roundToInt(2.0f * s));
+            lb.setBounds(slot.removeFromTop(juce::roundToInt(14.0f * s)));
+            const int side = juce::jlimit(juce::roundToInt(36.0f * s), juce::roundToInt(60.0f * s),
+                                          juce::jmin(slot.getWidth() - juce::roundToInt(12.0f * s),
+                                                     slot.getHeight() - juce::roundToInt(4.0f * s)));
             sl.setBounds(slot.withSizeKeepingCentre(side, side));
         };
 
