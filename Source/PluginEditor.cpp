@@ -33,11 +33,9 @@ RioaudioEditor::RioaudioEditor(RioaudioProcessor& p)
     resizerCorner = std::make_unique<juce::ResizableCornerComponent>(this, &boundsConstrainer);
     addAndMakeVisible(resizerCorner.get());
 
-    // Fila superior: 5 pestanas (clic = cambiar vista, doble clic = bypass de bloque)
-    const char* tabNames[5] = { "PRE FX", "AMPS", "CAB / IR", "EQ 9-BAND", "POST FX" };
+    // Fila superior: 5 pestanas con simbolos (clic = cambiar vista, doble clic = bypass de bloque)
     for (int i = 0; i < 5; ++i)
     {
-        tabButtons[i].setButtonText(tabNames[i]);
         tabButtons[i].setClickingTogglesState(false);
         tabButtons[i].onSingleClick = [this, i] { setActiveTab(i); };
         tabButtons[i].onDoubleClickAction = [this, i] { toggleModuleBypassByTab(i); };
@@ -641,8 +639,8 @@ void RioaudioEditor::resized()
     slotABtn.setBounds(S(136.0f), S(7.0f), S(28.0f), S(26.0f));
     slotBBtn.setBounds(S(168.0f), S(7.0f), S(28.0f), S(26.0f));
 
-    int tabW = S(112.0f);
-    int startX = (getWidth() - tabW * 5) / 2;
+    int tabW = S(84.0f);
+    int startX = (getWidth() - tabW * 5) / 2 + S(12.0f);
     for (int i = 0; i < 5; ++i)
         tabButtons[i].setBounds(startX + i * tabW + S(3.0f), S(6.0f), tabW - S(6.0f), S(28.0f));
 

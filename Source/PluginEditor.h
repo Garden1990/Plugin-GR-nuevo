@@ -44,7 +44,13 @@ private:
     static constexpr int baseHeight = 680;
 
     // Fila 1 de cabecera: Pestanas de modulos (clic = vista, doble clic = bypass) + A/B + BYPASS + Oversampling
-    ModuleTabButton tabButtons[5];
+    ModuleTabButton tabButtons[5] {
+        ModuleTabButton(ModuleTabButton::IconPreFx,  "PRE FX"),
+        ModuleTabButton(ModuleTabButton::IconAmps,   "AMPS"),
+        ModuleTabButton(ModuleTabButton::IconCabIr,  "CAB / IR"),
+        ModuleTabButton(ModuleTabButton::IconEq,     "EQ 9-BAND"),
+        ModuleTabButton(ModuleTabButton::IconPostFx, "POST FX")
+    };
     juce::TextButton slotABtn { "A" };
     juce::TextButton slotBBtn { "B" };
     juce::TextButton globalBypassBtn { "BYPASS" };
